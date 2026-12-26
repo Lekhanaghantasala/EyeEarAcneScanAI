@@ -46,10 +46,9 @@ if "page" not in st.session_state:
 # PAGE 1 - HOME - Same as PPT Slide 1
 if st.session_state.page == "home":
     st.markdown("<p style='color:#2DD4BF !important;'>TEAM OF 4 | PROJECT PRESENTATION</p>", unsafe_allow_html=True)
-    st.title("EARLY DISEASE IDENTIFICATION")
+    st.title("EyeEarAcne SCAN AI")
     st.markdown("<h3 style='color:#2DD4BF !important;'>Eye • Ear • Acne</h3>", unsafe_allow_html=True)
-    st.write("Image-based risk awareness using Machine Learning with EfficientNetB0")
-    st.write("Lekhana | Revathi | Jahnavi | Sahithi")
+    st.write("Smart Health Check Using Machine Learning")
     st.write("")
     col1, col2, col3 = st.columns(3)
     with col1:
