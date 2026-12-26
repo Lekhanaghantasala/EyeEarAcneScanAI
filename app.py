@@ -48,7 +48,7 @@ if st.session_state.page == "home":
 elif st.session_state.page == "upload":
     TYPE = st.session_state.TYPE
     st.subheader(f"Upload {TYPE.capitalize()} Photo")
-    st.info("📸 **Best Photo Tips:**\n✅ Close-up photo teeyandi\n✅ Good light lo teeyandi, flash vaddu\n✅ Clear photo matrame pettandi\n❌ Blur / Full face / Full body photo vaddu")
+    st.info("Please upload a clear close-up photo in good light. Blur photos will give wrong result.")
     if st.button("⬅️ Back to Home"):
         st.session_state.page = "home"; st.rerun()
     uploaded = st.file_uploader("Take photo or upload from gallery", type=["jpg", "jpeg", "png"])
