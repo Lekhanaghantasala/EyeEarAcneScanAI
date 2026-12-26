@@ -8,8 +8,14 @@ from tensorflow.keras.applications import EfficientNetB0
 
 st.set_page_config(page_title="EyeEarAcneScanAI", page_icon="👁️")
 st.title("EyeEarAcneScanAI")
-st.write("Eye / Ear / Acne photo upload chesi result chudu.")
-st.warning("Idhi student project matrame, doctor diagnosis kaadhu.")
+st.write("Upload a photo and get early risk awareness in 10 seconds.")
+st.warning("⚠️ This is a student project for early screening only. Not a doctor diagnosis.")
+
+GUIDANCE = {
+    "eye": "Please consult an eye doctor. Do not rub your eyes.",
+    "ear": "Please consult an ENT doctor. Do not put anything inside ear.",
+    "acne": "Please consult a dermatologist. Do not pinch pimples, drink more water."
+}
 
 @st.cache_resource
 def load_model(TYPE):
@@ -24,19 +30,61 @@ def load_model(TYPE):
     model.load_weights(f"model/{TYPE}_model.keras")
     return model, classes
 
-TYPE = st.radio("Edhi check cheyali?", ["eye", "ear", "acne"], horizontal=True)
-uploaded = st.file_uploader("Photo upload chey", type=["jpg", "jpeg", "png"])
+# PAGE 1 - HOME
+if "page" not in st.session_state:
+    st.session_state.page = "home"
 
-if uploaded:
-    img = Image.open(uploaded).convert("RGB")
-    st.image(img, caption="Nee Photo", use_container_width=True)
-    if st.button("Check Chey"):
-        with st.spinner("Model chusthundhi..."):
-            model, classes = load_model(TYPE)
-            arr = np.array(img.resize((224, 224)), dtype=np.float32)
-            arr = np.expand_dims(arr, axis=0)
-            pred = model.predict(arr)[0]
-        st.subheader("Result")
-        for i in np.argsort(pred)[::-1]:
-            st.write(f"**{classes[i]}** - {pred[i]*100:.2f}%")
-            st.progress(float(pred[i]))
+if st.session_state.page == "home":
+    st.subheader("What do you want to check?")
+    c1, c2, c3 = st.columns(3)
+    if c1.button("👁️ Check Eye", use_container_width=True):
+        st.session_state.TYPE = "eye"; st.session_state.page = "upload"; st.rerun()
+    if c2.button("👂 Check Ear", use_container_width=True):
+        st.session_state.TYPE = "ear"; st.session_state.page = "upload"; st.rerun()
+    if c3.button("😊 Check Acne", use_container_width=True):
+        st.session_state.TYPE = "acne"; st.session_state.page = "upload"; st.rerun()
+
+# PAGE 2 - UPLOAD
+elif st.session_state.page == "upload":
+    TYPE = st.session_state.TYPE
+    st.subheader(f"Upload {TYPE.capitalize()} Photo")
+    if st.button("⬅️ Back to Home"):
+        st.session_state.page = "home"; st.rerun()
+    uploaded = st.file_uploader("Take photo or upload from gallery", type=["jpg", "jpeg", "png"])
+    if uploaded:
+        img = Image.open(uploaded).convert("RGB")
+        st.image(img, caption="Your Photo", use_container_width=True)
+        if st.button("✅ Predict", type="primary"):
+            st.session_state.img = img
+            st.session_state.page = "result"; st.rerun()
+
+# PAGE 3 - RESULT
+elif st.session_state.page == "result":
+    TYPE = st.session_state.TYPE
+    img = st.session_state.img
+    st.subheader("Result")
+    st.image(img, caption="Your Photo", width=250)
+    with st.spinner("Checking..."):
+        model, classes = load_model(TYPE)
+        arr = np.array(img.resize((224, 224)), dtype=np.float32)
+        arr = np.expand_dims(arr, axis=0)
+        pred = model.predict(arr)[0]
+    idx = int(np.argmax(pred))
+    conf = float(pred[idx]) * 100
+    if conf >= 70:
+        st.error(f"🔴 HIGH - {classes[idx]} - {conf:.2f}%")
+    elif conf >= 50:
+        st.warning(f"🟡 MEDIUM - {classes[idx]} - {conf:.2f}%")
+    else:
+        st.success(f"🟢 LOW CONFIDENCE - {classes[idx]} - {conf:.2f}%")
+        st.write("Model is not sure. Please retake a clear, close-up photo.")
+    st.write("**All possibilities:**")
+    for i in np.argsort(pred)[::-1]:
+        st.write(f"{classes[i]} - {pred[i]*100:.2f}%")
+        st.progress(float(pred[i]))
+    st.info(GUIDANCE[TYPE])
+    st.warning("This is not a diagnosis. Please consult a doctor.")
+    if st.button("🔄 Check Again"):
+        st.session_state.page = "upload"; st.rerun()
+    if st.button("🏠 Go to Home"):
+        st.session_state.page = "home"; st.rerun()
