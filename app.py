@@ -5,7 +5,7 @@ from PIL import Image
 from tensorflow.keras import layers, models
 from tensorflow.keras.applications import EfficientNetB0
 
-st.set_page_config(page_title="Early Disease Identification", page_icon="👁️", layout="wide")
+st.set_page_config(page_title="EyeEarAcne Scan AI", page_icon="👁️", layout="wide")
 
 # PPT STYLE - Dark Navy + Teal + Yellow + Purple
 st.markdown("""
