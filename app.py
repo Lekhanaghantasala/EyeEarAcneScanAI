@@ -6,11 +6,19 @@ from PIL import Image
 from tensorflow.keras import layers, models
 from tensorflow.keras.applications import EfficientNetB0
 
-st.set_page_config(page_title="EyeEarAcneScanAI", page_icon="👁️")
-st.title("EyeEarAcneScanAI")
-st.write("Upload a photo and get early risk awareness in 10 seconds.")
-st.warning("⚠️ This is a student project for early screening only. Not a doctor diagnosis.")
+st.set_page_config(page_title="EyeEarAcneScanAI", page_icon="👁️", layout="centered")
 
+st.markdown("""
+<style>
+.main { background-color: #f8f9fa; }
+h1 { color: #0a3d62; text-align: center; font-size: 38px; }
+</style>
+""", unsafe_allow_html=True)
+
+st.title("EyeEarAcneScanAI")
+st.markdown("<p style='text-align:center; color:grey;'>Early Screening for Eye, Ear & Skin Conditions</p>", unsafe_allow_html=True)
+st.markdown("<p style='text-align:center;'>Upload a photo and get an early risk indication in seconds.</p>", unsafe_allow_html=True)
+st.info("Disclaimer: This tool is for early screening and awareness only. It is not a medical diagnosis. Please consult a qualified doctor.")
 GUIDANCE = {
     "eye": "Please consult an eye doctor. Do not rub your eyes.",
     "ear": "Please consult an ENT doctor. Do not put anything inside ear.",
