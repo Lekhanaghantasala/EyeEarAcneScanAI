@@ -6,10 +6,10 @@ from PIL import Image
 from tensorflow.keras import layers, models
 from tensorflow.keras.applications import EfficientNetB0
 
-st.set_page_config(page_title="EyeEarAcneScanAI", page_icon="👁️")
-st.markdown("<h1 style='color:#0B5ED7;'>EyeEarAcneScanAI</h1>", unsafe_allow_html=True)
-st.write("Upload a photo. Get an early risk indication.")
-st.info("For screening only. Not a medical diagnosis.")
+st.set_page_config(page_title="EyeEarAcneScanAI", page_icon="👁️", layout="wide")
+st.title("👁️👂😊 EyeEarAcneScanAI")
+st.subheader("Check your Eye, Ear or Skin in 10 seconds")
+st.write("Select one option below to start.")
 GUIDANCE = {
     "eye": "Please consult an eye doctor. Do not rub your eyes.",
     "ear": "Please consult an ENT doctor. Do not put anything inside ear.",
