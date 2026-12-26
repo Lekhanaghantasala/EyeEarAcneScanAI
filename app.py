@@ -10,23 +10,35 @@ st.set_page_config(page_title="EyeEarAcneScanAI", page_icon="👁️", layout="w
 
 st.markdown("""
 <style>
-.card { background-color: white; padding: 20px; border-radius: 15px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
-.card h3 { margin: 0; }
-.card p { color: grey; font-size: 14px; }
+.card { background-color: #ffffff; padding: 25px 15px; border-radius: 18px; text-align: center; border: 1px solid #eeeeee; }
+.card h2 { font-size: 45px; margin: 0; }
+.card h3 { margin: 5px 0; color: #111111; font-size: 22px; }
+.card p { color: #666666; font-size: 14px; margin: 0; }
+.step { background-color: #f1f5ff; padding: 12px; border-radius: 12px; text-align: center; }
+.step b { color: #0B5ED7; }
 </style>
 """, unsafe_allow_html=True)
 
 st.title("EyeEarAcneScanAI")
-st.subheader("Check your Eye, Ear or Acne in 10 seconds")
-st.write("Select one option below to start. Upload a photo and get an early risk indication.")
+st.write("Check your Eye, Ear or Skin in 10 seconds. Upload a photo and get an early risk indication.")
 
 col1, col2, col3 = st.columns(3)
 with col1:
-    st.markdown("<div class='card'><h3>👁️ Eye</h3><p>Check redness, infection, irritation</p></div>", unsafe_allow_html=True)
+    st.markdown("<div class='card'><h2>👁️</h2><h3>Eye</h3><p>Redness, Infection, Irritation</p></div>", unsafe_allow_html=True)
 with col2:
-    st.markdown("<div class='card'><h3>👂 Ear</h3><p>Check ear infection and swelling</p></div>", unsafe_allow_html=True)
+    st.markdown("<div class='card'><h2>👂</h2><h3>Ear</h3><p>Infection, Swelling, Pain</p></div>", unsafe_allow_html=True)
 with col3:
-    st.markdown("<div class='card'><h3>😊 Acne</h3><p>Check acne and skin condition</p></div>", unsafe_allow_html=True)
+    st.markdown("<div class='card'><h2>😊</h2><h3>Skin / Acne</h3><p>Acne, Pimples, Skin Condition</p></div>", unsafe_allow_html=True)
+
+st.write("")
+st.write("**How it works:**")
+s1, s2, s3 = st.columns(3)
+with s1:
+    st.markdown("<div class='step'><b>1. Select</b><br>Choose Eye, Ear or Acne</div>", unsafe_allow_html=True)
+with s2:
+    st.markdown("<div class='step'><b>2. Upload</b><br>Upload a clear close-up photo</div>", unsafe_allow_html=True)
+with s3:
+    st.markdown("<div class='step'><b>3. Result</b><br>Get risk level + guidance</div>", unsafe_allow_html=True)
 
 st.write("")
 st.info("For early screening and awareness only. Please consult a doctor for diagnosis.")
