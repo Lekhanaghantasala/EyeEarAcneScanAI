@@ -43,9 +43,7 @@ def load_model(TYPE):
 if "page" not in st.session_state:
     st.session_state.page = "home"
 
-# PAGE 1 - HOME - Same as PPT Slide 1
 if st.session_state.page == "home":
-    st.markdown("<p style='color:#2DD4BF !important;'>TEAM OF 4 | PROJECT PRESENTATION</p>", unsafe_allow_html=True)
     st.title("EyeEarAcne SCAN AI")
     st.markdown("<h3 style='color:#2DD4BF !important;'>Eye • Ear • Acne</h3>", unsafe_allow_html=True)
     st.write("Smart Health Check Using Machine Learning")
@@ -68,7 +66,7 @@ if st.session_state.page == "home":
     st.write("")
     st.info("This result is an awareness indicator and should be confirmed by a qualified healthcare professional.")
 
-# PAGE 2 - UPLOAD - Same as PPT Slide 9
+# PAGE 2 - UPLOAD 
 elif st.session_state.page == "upload":
     TYPE = st.session_state.TYPE
     st.subheader(f"Upload {TYPE.capitalize()} Photo")
@@ -92,7 +90,7 @@ elif st.session_state.page == "upload":
             st.session_state.img = img
             st.session_state.page = "result"; st.rerun()
 
-# PAGE 3 - RESULT - Same as PPT Slide 9 - Normal / Mild / High
+# PAGE 3 - RESULT 
 elif st.session_state.page == "result":
     TYPE = st.session_state.TYPE
     img = st.session_state.img
