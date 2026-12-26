@@ -74,6 +74,15 @@ elif st.session_state.page == "upload":
     if st.button("Back to Home"):
         st.session_state.page = "home"; st.rerun()
     uploaded = st.file_uploader("Take photo or upload from gallery", type=["jpg", "jpeg", "png"])
+    # EAR QUESTIONS - Only for Ear
+    if TYPE == "ear":
+        st.write("**Answer these 5 questions:**")
+        q1 = st.radio("1. Do you have ear pain?", ["No", "Yes"])
+        q2 = st.radio("2. Is there water / discharge from ear?", ["No", "Yes"])
+        q3 = st.radio("3. Is hearing reduced?", ["No", "Yes"])
+        q4 = st.radio("4. Do you have fever?", ["No", "Yes"])
+        q5 = st.radio("5. Do you have itching in ear?", ["No", "Yes"])
+        st.session_state.ear_yes = [q1, q2, q3, q4, q5].count("Yes")
     if uploaded:
         img = Image.open(uploaded).convert("RGB")
         st.image(img, caption="Your Photo", use_container_width=True)
