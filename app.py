@@ -11,6 +11,7 @@ st.set_page_config(page_title="EyeEarAcne Scan AI", page_icon="👁️", layout=
 st.markdown("""
 <style>
 .stApp { background-color: #13233F; color: white; }
+[data-testid="stHeaderActionElements"] { display: none; }
 h1, h2, h3, p, label { color: white !important; }
 .card-eye { background-color: #1B335E; padding: 25px; border-radius: 18px; text-align: center; border-left: 6px solid #2DD4BF; }
 .card-ear { background-color: #1B335E; padding: 25px; border-radius: 18px; text-align: center; border-left: 6px solid #FBBF24; }
