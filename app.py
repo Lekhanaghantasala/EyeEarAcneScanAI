@@ -7,9 +7,29 @@ from tensorflow.keras import layers, models
 from tensorflow.keras.applications import EfficientNetB0
 
 st.set_page_config(page_title="EyeEarAcneScanAI", page_icon="👁️", layout="wide")
-st.title("👁️👂😊 EyeEarAcneScanAI")
-st.subheader("Check your Eye, Ear or Skin in 10 seconds")
-st.write("Select one option below to start.")
+
+st.markdown("""
+<style>
+.card { background-color: white; padding: 20px; border-radius: 15px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+.card h3 { margin: 0; }
+.card p { color: grey; font-size: 14px; }
+</style>
+""", unsafe_allow_html=True)
+
+st.title("EyeEarAcneScanAI")
+st.subheader("Check your Eye, Ear or Acne in 10 seconds")
+st.write("Select one option below to start. Upload a photo and get an early risk indication.")
+
+col1, col2, col3 = st.columns(3)
+with col1:
+    st.markdown("<div class='card'><h3>👁️ Eye</h3><p>Check redness, infection, irritation</p></div>", unsafe_allow_html=True)
+with col2:
+    st.markdown("<div class='card'><h3>👂 Ear</h3><p>Check ear infection and swelling</p></div>", unsafe_allow_html=True)
+with col3:
+    st.markdown("<div class='card'><h3>😊 Acne</h3><p>Check acne and skin condition</p></div>", unsafe_allow_html=True)
+
+st.write("")
+st.info("For early screening and awareness only. Please consult a doctor for diagnosis.")
 GUIDANCE = {
     "eye": "Please consult an eye doctor. Do not rub your eyes.",
     "ear": "Please consult an ENT doctor. Do not put anything inside ear.",
