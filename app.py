@@ -44,7 +44,7 @@ if "page" not in st.session_state:
     st.session_state.page = "home"
 
 if st.session_state.page == "home":
-    st.title("EyeEarAcne SCAN AI")
+    st.markdown("<h1>EyeEarAcne SCAN AI</h1>", unsafe_allow_html=True)
     st.markdown("<h3 style='color:#2DD4BF !important;'>Eye • Ear • Acne</h3>", unsafe_allow_html=True)
     st.write("Smart Health Check Using Machine Learning")
     st.write("")
