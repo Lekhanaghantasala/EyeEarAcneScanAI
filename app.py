@@ -1,133 +1,72 @@
 import streamlit as st
-import numpy as np
-import json
 from PIL import Image
-from tensorflow.keras import layers, models
-from tensorflow.keras.applications import EfficientNetB0
+import numpy as np
+import tensorflow as tf
 
-st.set_page_config(page_title="EyeEarAcne Scan AI", page_icon="👁️", layout="wide")
+# --- Page Config ---
+st.set_page_config(page_title="EyeEarAcne Scan AI", page_icon="🩺", layout="centered")
 
-# PPT STYLE - Dark Navy + Teal + Yellow + Purple
-st.markdown("""
-<style>
-.stApp { background-color: #13233F; color: white; }
-[data-testid="stHeaderActionElements"] { display: none; }
-h1, h2, h3, p, label { color: white !important; }
-.card-eye { background-color: #1B335E; padding: 25px; border-radius: 18px; text-align: center; border-left: 6px solid #2DD4BF; }
-.card-ear { background-color: #1B335E; padding: 25px; border-radius: 18px; text-align: center; border-left: 6px solid #FBBF24; }
-.card-skin { background-color: #1B335E; padding: 25px; border-radius: 18px; text-align: center; border-left: 6px solid #C084FC; }
-.card h2 { font-size: 42px; margin: 0; }
-.card h3 { margin: 8px 0; font-size: 22px; }
-.card p { color: #CBD5E1; font-size: 14px; margin: 0; }
-</style>
-""", unsafe_allow_html=True)
+st.title("🩺 EyeEarAcne Scan AI")
+st.caption("AI-Powered Early Screening System | Eye • Ear • Acne")
+st.divider()
 
-GUIDANCE = {
-    "eye": "Please consult a qualified healthcare professional. Do not rub your eyes.",
-    "ear": "Please consult an ENT doctor. Do not put anything inside ear.",
-    "acne": "Please consult a dermatologist. Do not pinch pimples, drink more water."
+# --- 1. Patient Details ---
+st.subheader("👤 Patient Information")
+col1, col2, col3 = st.columns(3)
+with col1:
+    name = st.text_input("Full Name", placeholder="Enter name")
+with col2:
+    age = st.number_input("Age", min_value=1, max_value=120, value=20)
+with col3:
+    sex = st.selectbox("Sex", ["Male", "Female", "Other"])
+
+# --- 2. Scan Type ---
+st.subheader("📸 Scan Selection")
+choice = st.radio("Select Scan Type", ["Eye", "Ear", "Acne"], horizontal=True)
+
+# Model & Classes Mapping
+MODELS = {
+    "Eye": ("/content/drive/MyDrive/EyeEarAcneScanAI/model/eye_model.keras", ["Cataract", "Diabetic Retinopathy", "Glaucoma", "Normal"], 224),
+    "Ear": ("/content/drive/MyDrive/EyeEarAcneScanAI/model/ear_model.keras", ["Cholesteatoma", "Normal", "Otitis Media"], 224),
+    "Acne": ("/content/drive/MyDrive/EyeEarAcneScanAI/model/acne_model.keras", ["Acne", "Normal"], 224),
 }
 
-@st.cache_resource
-def load_model(TYPE):
-    classes = json.load(open(f"model/{TYPE}_classes.json"))
-    base = EfficientNetB0(weights="imagenet", include_top=False, input_shape=(224, 224, 3))
-    base.trainable = False
-    model = models.Sequential([
-        layers.Input((224, 224, 3)), base,
-        layers.GlobalAveragePooling2D(), layers.Dropout(0.3),
-        layers.Dense(len(classes), activation="softmax")
-    ])
-    model.load_weights(f"model/{TYPE}_model.keras")
-    return model, classes
+file = st.file_uploader(f"Upload {choice} Image", type=["jpg", "jpeg", "png"])
 
-if "page" not in st.session_state:
-    st.session_state.page = "home"
+if file:
+    image = Image.open(file).convert("RGB")
+    st.image(image, caption=f"{choice} Image Preview", width=350)
 
-if st.session_state.page == "home":
-    st.markdown("<h1>EyeEarAcne SCAN AI</h1>", unsafe_allow_html=True)
-    st.markdown("<h3 style='color:#2DD4BF !important;'>Eye • Ear • Acne</h3>", unsafe_allow_html=True)
-    st.write("Smart Health Check Using Machine Learning")
-    st.write("")
-    col1, col2, col3 = st.columns(3)
-    with col1:
-        st.markdown("<div class='card-eye'><h2>👁️</h2><h3>EYE</h3><p>Redness, Infection, Irritation</p></div>", unsafe_allow_html=True)
-    with col2:
-        st.markdown("<div class='card-ear'><h2>👂</h2><h3>EAR</h3><p>Infection, Swelling, Pain</p></div>", unsafe_allow_html=True)
-    with col3:
-        st.markdown("<div class='card-skin'><h2>😊</h2><h3>SKIN</h3><p>Acne, Pimples, Skin Condition</p></div>", unsafe_allow_html=True)
-    st.write("")
-    c1, c2, c3 = st.columns(3)
-    if c1.button("Check Eye", use_container_width=True):
-        st.session_state.TYPE = "eye"; st.session_state.page = "upload"; st.rerun()
-    if c2.button("Check Ear", use_container_width=True):
-        st.session_state.TYPE = "ear"; st.session_state.page = "upload"; st.rerun()
-    if c3.button("Check Acne", use_container_width=True):
-        st.session_state.TYPE = "acne"; st.session_state.page = "upload"; st.rerun()
-    st.write("")
-    st.info("This result is an awareness indicator and should be confirmed by a qualified healthcare professional.")
-
-# PAGE 2 - UPLOAD 
-elif st.session_state.page == "upload":
-    TYPE = st.session_state.TYPE
-    st.subheader(f"Upload {TYPE.capitalize()} Photo")
-    st.write("Upload a clear photo. For Ear, use an external ear photo only.")
-    st.info("Please upload a clear close-up photo in good light. Blur photos will give wrong result.")
-    if st.button("Back to Home"):
-        st.session_state.page = "home"; st.rerun()
-    if TYPE == "ear":
-        st.write("**Symptom Input - Answer these 5 questions:**")
-        q1 = st.radio("1. Pain?", ["No", "Yes"])
-        q2 = st.radio("2. Discharge?", ["No", "Yes"])
-        q3 = st.radio("3. Reduced hearing?", ["No", "Yes"])
-        q4 = st.radio("4. Fever?", ["No", "Yes"])
-        q5 = st.radio("5. Itching?", ["No", "Yes"])
-        st.session_state.ear_yes = [q1, q2, q3, q4, q5].count("Yes")
-    uploaded = st.file_uploader("Take photo or upload from gallery", type=["jpg", "jpeg", "png"])
-    if uploaded:
-        img = Image.open(uploaded).convert("RGB")
-        st.image(img, caption="Your Photo", use_container_width=True)
-        if st.button("Predict", type="primary"):
-            st.session_state.img = img
-            st.session_state.page = "result"; st.rerun()
-
-# PAGE 3 - RESULT 
-elif st.session_state.page == "result":
-    TYPE = st.session_state.TYPE
-    img = st.session_state.img
-    st.subheader("Result")
-    st.image(img, caption="Your Photo", width=250)
-    with st.spinner("Analysing..."):
-        model, classes = load_model(TYPE)
-        arr = np.array(img.resize((224, 224)), dtype=np.float32)
-        arr = np.expand_dims(arr, axis=0)
-        pred = model.predict(arr)[0]
-    idx = int(np.argmax(pred))
-    conf = float(pred[idx]) * 100
-    # PPT categories
-    if conf >= 70:
-        st.error(f"HIGH RISK - {classes[idx]} - {conf:.2f}%")
-    elif conf >= 50:
-        st.warning(f"MILD RISK - {classes[idx]} - {conf:.2f}%")
-    else:
-        st.success(f"NORMAL - {classes[idx]} - {conf:.2f}%")
-        st.write("Model is not sure. Please retake a clear, close-up photo.")
-    if TYPE == "ear":
-        yes = st.session_state.get("ear_yes", 0)
-        st.write(f"**Symptoms: {yes} / 5 Yes**")
-        if yes >= 3:
-            st.error("Many ear symptoms present. Please consult an ENT doctor soon.")
-        elif yes >= 1:
-            st.warning("Some symptoms present. Please consult a doctor.")
+    if st.button("🔍 Analyze Scan", use_container_width=True, type="primary"):
+        if not name:
+            st.warning("Please enter Patient Name.")
         else:
-            st.success("No symptoms. Please also check the photo result.")
-    st.write("**All possibilities:**")
-    for i in np.argsort(pred)[::-1]:
-        st.write(f"{classes[i]} - {pred[i]*100:.2f}%")
-        st.progress(float(pred[i]))
-    st.info(GUIDANCE[TYPE])
-    st.warning("Categories are indicative only and must not be interpreted as a diagnosis.")
-    if st.button("Check Again"):
-        st.session_state.page = "upload"; st.rerun()
-    if st.button("Go to Home"):
-        st.session_state.page = "home"; st.rerun()
+            with st.spinner("AI is analyzing... Please wait"):
+                # Preprocess
+                model_path, classes, size = MODELS[choice]
+                model = tf.keras.models.load_model(model_path)
+                img = image.resize((size, size))
+                arr = np.expand_dims(np.array(img) / 255.0, axis=0)
+                pred = model.predict(arr, verbose=0)[0]
+                idx = np.argmax(pred)
+                confidence = float(pred[idx]) * 100
+
+                # --- 3. Result Card ---
+                st.divider()
+                st.subheader("📋 Diagnostic Report")
+                
+                c1, c2 = st.columns(2)
+                c1.metric("Patient Name", name)
+                c2.metric("Age / Sex", f"{age} / {sex}")
+
+                st.markdown(f"**Scan Type:** {choice}")
+                st.markdown(f"**Detected Condition:** **{classes[idx]}**")
+                st.markdown(f"**Confidence / Accuracy:** **{confidence:.2f}%**")
+                st.progress(confidence / 100)
+
+                if classes[idx].lower() == "normal":
+                    st.success("✅ No abnormality detected. Condition appears Normal.")
+                else:
+                    st.warning(f"⚠️ {classes[idx]} detected. Please consult a specialist for confirmation.")
+
+                st.caption("Disclaimer: This is an AI screening tool, not a final medical diagnosis.")
